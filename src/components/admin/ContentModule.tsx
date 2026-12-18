@@ -17,6 +17,7 @@ export default function ContentModule() {
   const heroSlides = useAdminStore((s) => s.heroSlides);
   const testimonials = useAdminStore((s) => s.testimonials);
   const vouchers = useAdminStore((s) => s.vouchers) || [];
+  const products = useAdminStore((s) => s.products) || [];
   const promoBanners = useAdminStore((s) => s.promoBanners);
   const settings = useAdminStore((s) => s.settings);
   const saveStoreSlice = useAdminStore((s) => s.saveStoreSlice);
@@ -41,6 +42,10 @@ export default function ContentModule() {
   const [vouchValue, setVouchValue] = useState<number>(20);
   const [vouchMinOrder, setVouchMinOrder] = useState<number>(0);
   const [vouchActive, setVouchActive] = useState<boolean>(true);
+  const [vouchExpiresAt, setVouchExpiresAt] = useState<string>("");
+  const [vouchScope, setVouchScope] = useState<"ALL" | "SPECIFIC">("ALL");
+  const [vouchProductIds, setVouchProductIds] = useState<string[]>([]);
+  const [vouchProductSearch, setVouchProductSearch] = useState<string>("");
 
   // Promo Banners State
   const [promosState, setPromosState] = useState<PromoBannersRecord>(
@@ -167,6 +172,10 @@ export default function ContentModule() {
     setVouchValue(20);
     setVouchMinOrder(0);
     setVouchActive(true);
+    setVouchExpiresAt("");
+    setVouchScope("ALL");
+    setVouchProductIds([]);
+    setVouchProductSearch("");
     setVouchModalOpen(true);
   };
 
@@ -177,7 +186,20 @@ export default function ContentModule() {
     setVouchValue(v.discountValue);
     setVouchMinOrder(v.minOrderAmount || 0);
     setVouchActive(v.isActive !== false);
+    setVouchExpiresAt(v.expiresAt || "");
+    const ids = v.applicableProductIds || [];
+    setVouchScope(ids.length > 0 ? "SPECIFIC" : "ALL");
+    setVouchProductIds(ids);
+    setVouchProductSearch("");
     setVouchModalOpen(true);
+  };
+
+  const toggleVouchProduct = (productId: string) => {
+    setVouchProductIds((prev) =>
+      prev.includes(productId)
+        ? prev.filter((id) => id !== productId)
+        : [...prev, productId]
+    );
   };
 
   const handleSaveVoucher = async (e: React.FormEvent) => {
@@ -187,6 +209,13 @@ export default function ContentModule() {
       toast.error("Please enter a voucher code.");
       return;
     }
+    if (vouchScope === "SPECIFIC" && vouchProductIds.length === 0) {
+      toast.error("Please select at least one product for this voucher, or switch to All Products.");
+      return;
+    }
+
+    const applicableIds = vouchScope === "SPECIFIC" ? vouchProductIds : [];
+    const cleanExpiry = vouchExpiresAt.trim() || undefined;
 
     if (editingVouchId) {
       const next = vouchers.map((v) =>
@@ -198,6 +227,8 @@ export default function ContentModule() {
               discountValue: Number(vouchValue) || 0,
               minOrderAmount: Number(vouchMinOrder) || 0,
               isActive: vouchActive,
+              applicableProductIds: applicableIds,
+              expiresAt: cleanExpiry,
             }
           : v
       );
@@ -212,6 +243,8 @@ export default function ContentModule() {
         minOrderAmount: Number(vouchMinOrder) || 0,
         isActive: vouchActive,
         createdAt: new Date().toISOString().split("T")[0],
+        applicableProductIds: applicableIds,
+        expiresAt: cleanExpiry,
       };
       await saveStoreSlice({ vouchers: [newV, ...vouchers] });
       toast.success(`Voucher "${cleanCode}" created!`);
@@ -995,8 +1028,9 @@ export default function ContentModule() {
                 <th>#</th>
                 <th>Voucher Code</th>
                 <th>Discount</th>
+                <th>Applies To</th>
                 <th>Min. Order</th>
-                <th>Created</th>
+                <th>Expires</th>
                 <th>Status</th>
                 <th>Actions</th>
               </tr>
@@ -1026,6 +1060,47 @@ export default function ContentModule() {
                         : `${settings.currency} ${v.discountValue} OFF`}
                     </strong>
                   </td>
+                  <td>
+                    {v.applicableProductIds && v.applicableProductIds.length > 0 ? (
+                      <span
+                        style={{
+                          display: "inline-block",
+                          fontSize: "11px",
+                          fontWeight: 600,
+                          background: "#fef3c7",
+                          color: "#92400e",
+                          padding: "3px 8px",
+                          borderRadius: "12px",
+                          maxWidth: "180px",
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          whiteSpace: "nowrap",
+                        }}
+                        title={v.applicableProductIds
+                          .map((id) => products.find((p) => p.id === id)?.name || id)
+                          .join(", ")}
+                      >
+                        {v.applicableProductIds.length === 1
+                          ? products.find((p) => p.id === v.applicableProductIds![0])?.name ||
+                            "1 Product"
+                          : `${v.applicableProductIds.length} Specific Products`}
+                      </span>
+                    ) : (
+                      <span
+                        style={{
+                          display: "inline-block",
+                          fontSize: "11px",
+                          fontWeight: 600,
+                          background: "#f1f5f9",
+                          color: "#475569",
+                          padding: "3px 8px",
+                          borderRadius: "12px",
+                        }}
+                      >
+                        All Products
+                      </span>
+                    )}
+                  </td>
                   <td style={{ whiteSpace: "nowrap" }}>
                     {v.minOrderAmount > 0
                       ? `${settings.currency} ${v.minOrderAmount}`
@@ -1035,10 +1110,10 @@ export default function ContentModule() {
                     style={{
                       whiteSpace: "nowrap",
                       fontSize: "12px",
-                      color: "#888",
+                      color: v.expiresAt ? "#444" : "#888",
                     }}
                   >
-                    {v.createdAt}
+                    {v.expiresAt || "No expiry"}
                   </td>
                   <td style={{ width: "120px" }}>
                     <button
@@ -1479,18 +1554,154 @@ export default function ContentModule() {
                 </div>
               </div>
 
-              <div className="admin-form-group">
-                <label className="admin-label">
-                  Minimum Order Amount ({settings.currency})
+              <div className="admin-grid-2">
+                <div className="admin-form-group">
+                  <label className="admin-label">
+                    Minimum Order Amount ({settings.currency})
+                  </label>
+                  <input
+                    type="number"
+                    className="admin-input"
+                    min={0}
+                    value={vouchMinOrder}
+                    onChange={(e) => setVouchMinOrder(Number(e.target.value))}
+                    placeholder="0 for no minimum"
+                  />
+                </div>
+                <div className="admin-form-group">
+                  <label className="admin-label">Expiry Date (Optional)</label>
+                  <input
+                    type="date"
+                    className="admin-input"
+                    value={vouchExpiresAt}
+                    onChange={(e) => setVouchExpiresAt(e.target.value)}
+                  />
+                </div>
+              </div>
+
+              {/* Product Applicability Scope */}
+              <div
+                className="admin-form-group"
+                style={{
+                  background: "#fcfbf9",
+                  border: "1px solid #e7dfd5",
+                  borderRadius: "8px",
+                  padding: "12px 14px",
+                  marginBottom: "14px",
+                }}
+              >
+                <label className="admin-label" style={{ marginBottom: "8px", fontWeight: 700 }}>
+                  Applicable Products
                 </label>
-                <input
-                  type="number"
-                  className="admin-input"
-                  min={0}
-                  value={vouchMinOrder}
-                  onChange={(e) => setVouchMinOrder(Number(e.target.value))}
-                  placeholder="0 for no minimum"
-                />
+                <div style={{ display: "flex", gap: "10px", marginBottom: vouchScope === "SPECIFIC" ? "10px" : "0" }}>
+                  <button
+                    type="button"
+                    onClick={() => setVouchScope("ALL")}
+                    style={{
+                      flex: 1,
+                      padding: "7px 10px",
+                      borderRadius: "6px",
+                      fontSize: "12px",
+                      fontWeight: 600,
+                      cursor: "pointer",
+                      border: vouchScope === "ALL" ? "1.5px solid var(--color-primary, #ab8e66)" : "1px solid #d1d5db",
+                      background: vouchScope === "ALL" ? "var(--color-primary, #ab8e66)" : "#ffffff",
+                      color: vouchScope === "ALL" ? "#ffffff" : "#374151",
+                    }}
+                  >
+                    All Products
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setVouchScope("SPECIFIC")}
+                    style={{
+                      flex: 1,
+                      padding: "7px 10px",
+                      borderRadius: "6px",
+                      fontSize: "12px",
+                      fontWeight: 600,
+                      cursor: "pointer",
+                      border: vouchScope === "SPECIFIC" ? "1.5px solid var(--color-primary, #ab8e66)" : "1px solid #d1d5db",
+                      background: vouchScope === "SPECIFIC" ? "var(--color-primary, #ab8e66)" : "#ffffff",
+                      color: vouchScope === "SPECIFIC" ? "#ffffff" : "#374151",
+                    }}
+                  >
+                    Specific Products ({vouchProductIds.length})
+                  </button>
+                </div>
+
+                {vouchScope === "SPECIFIC" && (
+                  <div>
+                    <input
+                      type="text"
+                      className="admin-input"
+                      placeholder="Search product or deal name..."
+                      value={vouchProductSearch}
+                      onChange={(e) => setVouchProductSearch(e.target.value)}
+                      style={{ marginBottom: "8px", height: "34px", fontSize: "12px" }}
+                    />
+                    <div
+                      style={{
+                        maxHeight: "170px",
+                        overflowY: "auto",
+                        border: "1px solid #e5e7eb",
+                        borderRadius: "6px",
+                        background: "#ffffff",
+                        padding: "6px",
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: "4px",
+                      }}
+                    >
+                      {products
+                        .filter((p) =>
+                          !vouchProductSearch.trim()
+                            ? true
+                            : p.name
+                                .toLowerCase()
+                                .includes(vouchProductSearch.trim().toLowerCase()) ||
+                              p.category
+                                .toLowerCase()
+                                .includes(vouchProductSearch.trim().toLowerCase())
+                        )
+                        .map((prod) => {
+                          const checked = vouchProductIds.includes(prod.id);
+                          return (
+                            <label
+                              key={prod.id}
+                              style={{
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "space-between",
+                                gap: "8px",
+                                padding: "6px 8px",
+                                borderRadius: "5px",
+                                cursor: "pointer",
+                                background: checked ? "#fcf8f2" : "transparent",
+                                border: checked
+                                  ? "1px solid #e3d2ba"
+                                  : "1px solid transparent",
+                                fontSize: "12px",
+                                margin: 0,
+                              }}
+                            >
+                              <span style={{ display: "flex", alignItems: "center", gap: "8px", color: "#1f2937", fontWeight: checked ? 600 : 400 }}>
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  onChange={() => toggleVouchProduct(prod.id)}
+                                />
+                                {prod.name}
+                              </span>
+                              <span style={{ fontSize: "11px", color: "#6b7280", whiteSpace: "nowrap" }}>
+                                {settings.currency} {prod.price.toLocaleString()}
+                              </span>
+                            </label>
+                          );
+                        })}
+                    </div>
+                  </div>
+                )}
               </div>
 
               <label

@@ -302,6 +302,11 @@ export async function readDbAsync(): Promise<DatabaseSchema> {
       minOrderAmount: Number(v.min_order_amount ?? 0),
       isActive: Boolean(v.is_active),
       createdAt: (v.created_at as string) || "",
+      applicableProductIds: parseJsonField<string[]>(
+        v.applicable_product_ids,
+        []
+      ),
+      expiresAt: (v.expires_at as string) || undefined,
     }));
 
     return {
@@ -526,14 +531,21 @@ export async function writeSliceAsync(
   }
 
   if (partial.vouchers !== undefined) {
+    await sql`ALTER TABLE vouchers ADD COLUMN IF NOT EXISTS applicable_product_ids JSONB DEFAULT '[]'::jsonb;`;
+    await sql`ALTER TABLE vouchers ADD COLUMN IF NOT EXISTS expires_at TEXT;`;
     await sql`DELETE FROM vouchers;`;
     for (const v of partial.vouchers) {
       await sql`
-        INSERT INTO vouchers (id, code, discount_type, discount_value, min_order_amount, is_active, created_at)
+        INSERT INTO vouchers (
+          id, code, discount_type, discount_value, min_order_amount,
+          is_active, created_at, applicable_product_ids, expires_at
+        )
         VALUES (
           ${v.id}, ${v.code}, ${v.discountType || "PERCENTAGE"},
           ${Number(v.discountValue ?? 0)}, ${Number(v.minOrderAmount ?? 0)},
-          ${Boolean(v.isActive)}, ${v.createdAt || ""}
+          ${Boolean(v.isActive)}, ${v.createdAt || ""},
+          ${JSON.stringify(v.applicableProductIds || [])}::jsonb,
+          ${v.expiresAt || null}
         );
       `;
     }

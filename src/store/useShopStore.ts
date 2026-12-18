@@ -21,6 +21,8 @@ export interface AppliedVoucher {
   discountType: "PERCENTAGE" | "FIXED";
   discountValue: number;
   minOrderAmount?: number;
+  applicableProductIds?: string[];
+  expiresAt?: string;
 }
 
 interface ShopState {

@@ -23,7 +23,8 @@ export default function HomeClient() {
     (s) => s.subscribeNewsletterOnServer
   );
 
-  // Dynamic Banners from admin store with static fallback for instant first render
+  // Dynamic Banners from admin store — wait for hydration before revealing banner images
+  const isHydrated = useAdminStore((s) => s.isHydrated);
   const storeHeroSlides = useAdminStore((s) => s.heroSlides);
   const storePromoBanners = useAdminStore((s) => s.promoBanners);
 
@@ -53,16 +54,16 @@ export default function HomeClient() {
   return (
     <div className="fullwidth-template">
       {/* 1. Hero Carousel */}
-      <HeroSlider slides={heroSlides} />
+      <HeroSlider slides={heroSlides} isReady={isHydrated} />
 
       {/* 2. Top Promotional Cards */}
-      <TopPromoBanners card1={card1} card2={card2} />
+      <TopPromoBanners card1={card1} card2={card2} isReady={isHydrated} />
 
       {/* 3. New Arrivals Grid */}
       <NewArrivals products={featuredProducts} />
 
       {/* 4. Fullwidth Collection Banner */}
-      <FullwidthPromoBanner banner={fullBanner} />
+      <FullwidthPromoBanner banner={fullBanner} isReady={isHydrated} />
 
       {/* 5. Testimonials & Newsletter */}
       <TestimonialsNewsletter

@@ -3,12 +3,14 @@
 import React, { useState, useEffect, useRef, memo } from "react";
 import Link from "next/link";
 import { HeroSlideItem } from "@/data/initialStoreSeed";
+import { BannerBgImage } from "@/components/ui/BannerBgImage";
 
 interface HeroSliderProps {
   slides: HeroSlideItem[];
+  isReady?: boolean;
 }
 
-function HeroSliderComponent({ slides }: HeroSliderProps) {
+function HeroSliderComponent({ slides, isReady = true }: HeroSliderProps) {
   const [activeSlide, setActiveSlide] = useState(0);
   const dragStartX = useRef<number | null>(null);
 
@@ -78,26 +80,17 @@ function HeroSliderComponent({ slides }: HeroSliderProps) {
                     style={{
                       position: "relative",
                       overflow: "hidden",
+                      backgroundImage: "none",
+                      backgroundColor: "#f3ede3",
                     }}
                   >
-                    {slide.bgImage && (
-                      <img
-                        src={slide.bgImage}
-                        alt={`${slide.titleLine1 || "3Uqab"} ${slide.titleLine2 || "Luxury Fragrance"}`}
-                        loading={index === 0 ? "eager" : "lazy"}
-                        fetchPriority={index === 0 ? "high" : "auto"}
-                        decoding="async"
-                        style={{
-                          position: "absolute",
-                          inset: 0,
-                          width: "100%",
-                          height: "100%",
-                          objectFit: "cover",
-                          objectPosition: "center",
-                          zIndex: 0,
-                        }}
-                      />
-                    )}
+                    <BannerBgImage
+                      src={slide.bgImage}
+                      alt={`${slide.titleLine1 || "3Uqab"} ${slide.titleLine2 || "Luxury Fragrance"}`}
+                      placeholderColor="#f3ede3"
+                      priority={index === 0}
+                      ready={isReady}
+                    />
                     <div className="container" style={{ position: "relative", zIndex: 1 }}>
                       <div className="slider-infor">
                         <p className="title-small">{slide.subtitle}</p>

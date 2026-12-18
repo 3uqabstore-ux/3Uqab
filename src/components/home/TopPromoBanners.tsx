@@ -3,13 +3,19 @@
 import React, { memo } from "react";
 import Link from "next/link";
 import { PromoBannersRecord } from "@/data/initialStoreSeed";
+import { BannerBgImage } from "@/components/ui/BannerBgImage";
 
 interface TopPromoBannersProps {
   card1: PromoBannersRecord["homeCard1"];
   card2: PromoBannersRecord["homeCard2"];
+  isReady?: boolean;
 }
 
-function TopPromoBannersComponent({ card1, card2 }: TopPromoBannersProps) {
+function TopPromoBannersComponent({
+  card1,
+  card2,
+  isReady = true,
+}: TopPromoBannersProps) {
   return (
     <div className="banner-video-wrapp rows-space-40 type2">
       <div className="container">
@@ -20,17 +26,20 @@ function TopPromoBannersComponent({ card1, card2 }: TopPromoBannersProps) {
               <div className="item-banner style9">
                 <div
                   className="inner"
-                  style={
-                    card1.image
-                      ? {
-                          backgroundImage: `url(${card1.image})`,
-                          backgroundSize: "cover",
-                          backgroundPosition: "center",
-                        }
-                      : undefined
-                  }
+                  style={{
+                    position: "relative",
+                    overflow: "hidden",
+                    backgroundImage: "none",
+                    backgroundColor: "#f4efe6",
+                  }}
                 >
-                  <div className="banner-content">
+                  <BannerBgImage
+                    src={card1.image}
+                    alt={card1.title || "3Uqab Perfume Offer"}
+                    placeholderColor="#f4efe6"
+                    ready={isReady}
+                  />
+                  <div className="banner-content" style={{ position: "relative", zIndex: 1 }}>
                     <h4 className="app-subtitle">{card1.subtitle}</h4>
                     <h3 className="title" style={{ whiteSpace: "pre-line" }}>
                       {card1.title}
@@ -57,17 +66,20 @@ function TopPromoBannersComponent({ card1, card2 }: TopPromoBannersProps) {
               <div className="item-banner style9 type1">
                 <div
                   className="inner"
-                  style={
-                    card2.image
-                      ? {
-                          backgroundImage: `url(${card2.image})`,
-                          backgroundSize: "cover",
-                          backgroundPosition: "center",
-                        }
-                      : undefined
-                  }
+                  style={{
+                    position: "relative",
+                    overflow: "hidden",
+                    backgroundImage: "none",
+                    backgroundColor: "#efe9df",
+                  }}
                 >
-                  <div className="banner-content">
+                  <BannerBgImage
+                    src={card2.image}
+                    alt={card2.title || "3Uqab Luxury Collection"}
+                    placeholderColor="#efe9df"
+                    ready={isReady}
+                  />
+                  <div className="banner-content" style={{ position: "relative", zIndex: 1 }}>
                     <h4 className="app-subtitle">{card2.subtitle}</h4>
                     <h3 className="title" style={{ whiteSpace: "pre-line" }}>
                       {card2.title}

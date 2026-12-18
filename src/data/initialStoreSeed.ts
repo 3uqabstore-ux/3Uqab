@@ -178,6 +178,10 @@ export interface VoucherItem {
   minOrderAmount: number;
   isActive: boolean;
   createdAt: string;
+  /** Optional list of product IDs this voucher applies to. Empty/undefined = all products. */
+  applicableProductIds?: string[];
+  /** Optional expiration date in YYYY-MM-DD format. */
+  expiresAt?: string;
 }
 
 export interface PromoBannersRecord {

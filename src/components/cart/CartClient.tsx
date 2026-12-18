@@ -8,6 +8,10 @@ import Breadcrumb from "@/components/ui/Breadcrumb";
 import { useShopStore } from "@/store/useShopStore";
 import { useAdminStore } from "@/store/useAdminStore";
 import { businessConfig, siteConfig, assetsConfig } from "@/config";
+import {
+  validateVoucherCode,
+  calculateAppliedVoucherDiscount,
+} from "@/lib/voucher";
 
 export default function CartClient() {
   const router = useRouter();
@@ -19,74 +23,47 @@ export default function CartClient() {
     setAppliedVoucher,
   } = useShopStore();
   const vouchers = useAdminStore((s) => s.vouchers) || [];
+  const products = useAdminStore((s) => s.products) || [];
   const settings = useAdminStore((s) => s.settings);
 
   const [coupon, setCoupon] = useState("");
+  const [voucherNotice, setVoucherNotice] = useState<{
+    type: "info" | "success";
+    text: string;
+  } | null>(null);
 
   const subtotal = cart.reduce(
     (sum, item) => sum + (item.price ?? item.product.price) * item.quantity,
     0
   );
 
-  const isMinOrderMet =
-    !appliedVoucher?.minOrderAmount ||
-    subtotal >= appliedVoucher.minOrderAmount;
+  const voucherCalc = calculateAppliedVoucherDiscount({
+    appliedVoucher,
+    cart,
+    products,
+    currency: settings.currency || "Rs",
+  });
 
-  const discountAmount =
-    appliedVoucher && isMinOrderMet
-      ? appliedVoucher.discountType === "PERCENTAGE"
-        ? (subtotal * appliedVoucher.discountValue) / 100
-        : Math.min(subtotal, appliedVoucher.discountValue)
-      : 0;
-
+  const discountAmount = voucherCalc.discountAmount;
   const finalTotal = Math.max(0, subtotal - discountAmount);
 
   const handleApplyCoupon = (e: React.MouseEvent) => {
     e.preventDefault();
-    const cleanCode = coupon.trim().toUpperCase();
-    if (!cleanCode) {
-      toast.error("Please enter a voucher code.");
-      return;
-    }
+    const result = validateVoucherCode({
+      rawCode: coupon,
+      vouchers,
+      cart,
+      products,
+      settings,
+    });
 
-    const found = vouchers.find(
-      (v) => v.code.trim().toUpperCase() === cleanCode && v.isActive
-    );
-
-    if (found) {
-      if (found.minOrderAmount > 0 && subtotal < found.minOrderAmount) {
-        toast.error(
-          `Minimum order of ${settings.currency} ${found.minOrderAmount} required for ${found.code}.`
-        );
-        return;
-      }
-      setAppliedVoucher({
-        code: found.code,
-        discountType: found.discountType,
-        discountValue: found.discountValue,
-        minOrderAmount: found.minOrderAmount,
-      });
-      toast.success(
-        `Voucher "${found.code}" applied! ${
-          found.discountType === "PERCENTAGE"
-            ? `${found.discountValue}% off`
-            : `${settings.currency} ${found.discountValue} off`
-        }`
-      );
-    } else if (
-      cleanCode === (settings.promoCode || businessConfig.promo.defaultCode).toUpperCase() ||
-      businessConfig.promo.aliasCodes.includes(cleanCode)
-    ) {
-      setAppliedVoucher({
-        code: cleanCode,
-        discountType: "PERCENTAGE",
-        discountValue: businessConfig.promo.defaultDiscountPercent,
-      });
-      toast.success(
-        `Promo code "${cleanCode}" applied! ${businessConfig.promo.defaultDiscountPercent}% discount.`
-      );
+    if (result.ok && result.voucher) {
+      setAppliedVoucher(result.voucher);
+      setVoucherNotice({ type: "success", text: result.message });
+      toast.success(result.message);
     } else {
-      toast.error("Invalid or expired voucher code.");
+      setVoucherNotice({ type: "info", text: result.message });
+      toast(result.message, { icon: "ℹ️" });
     }
   };
 
@@ -270,7 +247,10 @@ export default function CartClient() {
                                 <input
                                   type="text"
                                   value={coupon}
-                                  onChange={(e) => setCoupon(e.target.value)}
+                                  onChange={(e) => {
+                                    setCoupon(e.target.value);
+                                    if (voucherNotice) setVoucherNotice(null);
+                                  }}
                                   className="input-text"
                                   placeholder={`e.g. ${settings.promoCode || businessConfig.promo.defaultCode}`}
                                 />
@@ -280,6 +260,46 @@ export default function CartClient() {
                                   className="button"
                                 ></a>
                               </div>
+                              {(voucherNotice || voucherCalc.infoMessage) && (
+                                <div
+                                  role="status"
+                                  style={{
+                                    clear: "both",
+                                    marginTop: "10px",
+                                    padding: "9px 14px",
+                                    borderRadius: "8px",
+                                    fontSize: "12.5px",
+                                    lineHeight: 1.45,
+                                    display: "flex",
+                                    alignItems: "flex-start",
+                                    gap: "8px",
+                                    textAlign: "left",
+                                    background:
+                                      voucherNotice?.type === "success" && !voucherCalc.infoMessage
+                                        ? "#f0fdf4"
+                                        : "#fffbeb",
+                                    border:
+                                      voucherNotice?.type === "success" && !voucherCalc.infoMessage
+                                        ? "1px solid #bbf7d0"
+                                        : "1px solid #fde68a",
+                                    color:
+                                      voucherNotice?.type === "success" && !voucherCalc.infoMessage
+                                        ? "#166534"
+                                        : "#92400e",
+                                  }}
+                                >
+                                  <i
+                                    className={`fa ${
+                                      voucherNotice?.type === "success" && !voucherCalc.infoMessage
+                                        ? "fa-check-circle"
+                                        : "fa-info-circle"
+                                    }`}
+                                    style={{ marginTop: "2px", flexShrink: 0 }}
+                                    aria-hidden="true"
+                                  />
+                                  <span>{voucherCalc.infoMessage || voucherNotice?.text}</span>
+                                </div>
+                              )}
                               <div className="order-total" style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "4px" }}>
                                 {appliedVoucher && (
                                   <div style={{ fontSize: "13px", color: "#28a745", display: "flex", alignItems: "center", gap: "8px" }}>
