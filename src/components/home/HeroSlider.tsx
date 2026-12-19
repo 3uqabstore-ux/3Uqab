@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef, memo } from "react";
 import Link from "next/link";
 import { HeroSlideItem } from "@/data/initialStoreSeed";
+import { siteConfig } from "@/data/siteConfig";
 import { BannerBgImage } from "@/components/ui/BannerBgImage";
 
 interface HeroSliderProps {
@@ -68,6 +69,9 @@ function HeroSliderComponent({ slides, isReady = true }: HeroSliderProps) {
           >
             {slides.map((slide, index) => {
               const isActive = activeSlide === index;
+              const localFallbackImg =
+                siteConfig.heroSlides[index]?.bgImage ||
+                siteConfig.heroSlides[0]?.bgImage;
               return (
                 <div
                   key={slide.styleClass || index}
@@ -86,6 +90,7 @@ function HeroSliderComponent({ slides, isReady = true }: HeroSliderProps) {
                   >
                     <BannerBgImage
                       src={slide.bgImage}
+                      fallbackSrc={localFallbackImg}
                       alt={`${slide.titleLine1 || "3Uqab"} ${slide.titleLine2 || "Luxury Fragrance"}`}
                       placeholderColor="#f3ede3"
                       priority={index === 0}

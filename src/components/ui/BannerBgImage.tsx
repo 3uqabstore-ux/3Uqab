@@ -4,6 +4,8 @@ import React, { useState, useEffect, useRef } from "react";
 
 interface BannerBgImageProps {
   src?: string;
+  /** Optional local static image to show immediately by default until a different dynamic `src` finishes loading. */
+  fallbackSrc?: string;
   alt: string;
   placeholderColor?: string;
   priority?: boolean;
@@ -11,11 +13,12 @@ interface BannerBgImageProps {
 }
 
 /**
- * Renders a solid luxury brand color background while the dynamic banner image
- * loads, then smoothly fades the image in without flashing any legacy static image.
+ * Renders either a solid luxury brand color or an immediate local static image (`fallbackSrc`)
+ * as the base layer, and smoothly fades in the dynamic `src` image only after it has fully loaded.
  */
 export function BannerBgImage({
   src,
+  fallbackSrc,
   alt,
   placeholderColor = "#f3ede3",
   priority = false,
@@ -24,10 +27,12 @@ export function BannerBgImage({
   const imgRef = useRef<HTMLImageElement>(null);
   const [loaded, setLoaded] = useState(false);
 
-  const shouldRenderImg = Boolean(ready && src);
+  const hasDistinctDynamicSrc = Boolean(
+    ready && src && (!fallbackSrc || src !== fallbackSrc)
+  );
 
   useEffect(() => {
-    if (!shouldRenderImg) {
+    if (!hasDistinctDynamicSrc) {
       setLoaded(false);
       return;
     }
@@ -40,7 +45,7 @@ export function BannerBgImage({
     } else {
       setLoaded(false);
     }
-  }, [src, shouldRenderImg]);
+  }, [src, hasDistinctDynamicSrc]);
 
   return (
     <>
@@ -54,7 +59,26 @@ export function BannerBgImage({
           pointerEvents: "none",
         }}
       />
-      {shouldRenderImg && (
+      {fallbackSrc && (
+        <img
+          src={fallbackSrc}
+          alt={alt}
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "auto"}
+          decoding="async"
+          style={{
+            position: "absolute",
+            inset: 0,
+            width: "100%",
+            height: "100%",
+            objectFit: "cover",
+            objectPosition: "center",
+            zIndex: 0,
+            pointerEvents: "none",
+          }}
+        />
+      )}
+      {hasDistinctDynamicSrc && (
         <img
           ref={imgRef}
           src={src}
