@@ -30,7 +30,14 @@ interface ShippingFormValues {
 }
 
 export default function CheckoutClient() {
-  const { cart, clearCart, appliedVoucher, setAppliedVoucher } = useShopStore();
+  const {
+    cart,
+    clearCart,
+    updateQuantity,
+    removeFromCart,
+    appliedVoucher,
+    setAppliedVoucher,
+  } = useShopStore();
   const settings = useAdminStore((s) => s.settings);
   const vouchers = useAdminStore((s) => s.vouchers) || [];
   const products = useAdminStore((s) => s.products) || [];
@@ -168,22 +175,148 @@ export default function CheckoutClient() {
                   />
                 </Link>
               </div>
-              <div className="product-order-inner">
-                <h5 className="product-name">
-                  <Link href={`/product/${item.product.slug}`}>
-                    {item.product.name}
-                  </Link>
-                </h5>
+              <div className="product-order-inner" style={{ flex: 1, minWidth: 0 }}>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "flex-start",
+                    justifyContent: "space-between",
+                    gap: "8px",
+                  }}
+                >
+                  <h5 className="product-name" style={{ margin: 0 }}>
+                    <Link href={`/product/${item.product.slug}`}>
+                      {item.product.name}
+                    </Link>
+                  </h5>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      removeFromCart(item.product.id, item.selectedSize);
+                      toast.success(`Removed "${item.product.name}" from your order.`);
+                    }}
+                    title="Remove item"
+                    aria-label={`Remove ${item.product.name} (${item.selectedSize})`}
+                    style={{
+                      border: "none",
+                      background: "transparent",
+                      color: "#9ca3af",
+                      cursor: "pointer",
+                      padding: "2px 4px",
+                      fontSize: "14px",
+                      lineHeight: 1,
+                      flexShrink: 0,
+                      transition: "color 0.15s ease",
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.color = "#dc2626";
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.color = "#9ca3af";
+                    }}
+                  >
+                    <i className="fa fa-trash-o" aria-hidden="true"></i>
+                  </button>
+                </div>
                 <span
                   className="attributes-select attributes-size"
-                  style={{ display: "block", color: "#888", fontSize: "12px" }}
+                  style={{ display: "block", color: "#888", fontSize: "12px", marginTop: "2px" }}
                 >
                   Size: {item.selectedSize}
                 </span>
-                <div className="price">
-                  {settings.currency}{" "}
-                  {(item.price ?? item.product.price).toLocaleString()}
-                  <span className="count"> x{item.quantity}</span>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    flexWrap: "wrap",
+                    gap: "8px",
+                    marginTop: "6px",
+                  }}
+                >
+                  <div className="price" style={{ margin: 0 }}>
+                    {settings.currency}{" "}
+                    {(item.price ?? item.product.price).toLocaleString()}
+                  </div>
+                  <div
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      border: "1px solid #e5e7eb",
+                      borderRadius: "20px",
+                      background: "#ffffff",
+                      overflow: "hidden",
+                    }}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (item.quantity > 1) {
+                          updateQuantity(
+                            item.product.id,
+                            item.quantity - 1,
+                            item.selectedSize
+                          );
+                        }
+                      }}
+                      disabled={item.quantity <= 1}
+                      aria-label={`Decrease quantity of ${item.product.name}`}
+                      style={{
+                        width: "26px",
+                        height: "26px",
+                        border: "none",
+                        background: "transparent",
+                        color: item.quantity <= 1 ? "#d1d5db" : "#374151",
+                        cursor: item.quantity <= 1 ? "not-allowed" : "pointer",
+                        fontSize: "14px",
+                        fontWeight: 600,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        padding: 0,
+                      }}
+                    >
+                      −
+                    </button>
+                    <span
+                      style={{
+                        minWidth: "24px",
+                        textAlign: "center",
+                        fontSize: "12px",
+                        fontWeight: 700,
+                        color: "#111827",
+                      }}
+                    >
+                      {item.quantity}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        updateQuantity(
+                          item.product.id,
+                          item.quantity + 1,
+                          item.selectedSize
+                        )
+                      }
+                      aria-label={`Increase quantity of ${item.product.name}`}
+                      style={{
+                        width: "26px",
+                        height: "26px",
+                        border: "none",
+                        background: "transparent",
+                        color: "#374151",
+                        cursor: "pointer",
+                        fontSize: "14px",
+                        fontWeight: 600,
+                        display: "inline-flex",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        padding: 0,
+                      }}
+                    >
+                      +
+                    </button>
+                  </div>
                 </div>
               </div>
               <div className="product-line-total">
