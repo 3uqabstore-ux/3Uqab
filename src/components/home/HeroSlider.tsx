@@ -98,27 +98,6 @@ function HeroSliderComponent({ slides, isReady = true }: HeroSliderProps) {
                     />
                     <div className="container" style={{ position: "relative", zIndex: 1 }}>
                       <div className="slider-infor">
-                        <p className="title-small">{slide.subtitle}</p>
-                        <h3 className="title-big">
-                          {slide.titleLine1}
-                          <br />
-                          {slide.titleLine2}
-                        </h3>
-                        {slide.priceValue ? (
-                          <div className="price">
-                            {slide.priceLabel}{" "}
-                            <span className="number-price">
-                              {slide.priceValue}
-                            </span>
-                          </div>
-                        ) : (
-                          <div className="when-code">
-                            {slide.codeLabel}{" "}
-                            <span className="number-code">
-                              {slide.codeValue}
-                            </span>
-                          </div>
-                        )}
                         <Link
                           href={slide.link || "/shop"}
                           className={`button ${slide.btnClass} bgroud-style`}
