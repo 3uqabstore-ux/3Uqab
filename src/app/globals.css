@@ -493,43 +493,35 @@ body {
 /* ==========================================================================
    5. TOP TWO PROMO BANNERS (.item-banner.style9)
    ========================================================================== */
+.item-banner.style9 .inner {
+  min-height: 290px !important;
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: flex-start !important;
+}
+
 .item-banner.style9 .banner-content {
-  padding-top: 70px !important;
-  padding-bottom: 72px !important;
-  padding-left: 40px !important;
-  padding-right: 42% !important;
-}
-
-.item-banner.style9 .title {
-  font-size: 32px;
-  line-height: 1.15;
-  margin-bottom: 15px;
-}
-
-.item-banner.style9 .code {
-  white-space: nowrap;
+  padding: 0 24px 24px 28px !important;
+  width: auto !important;
 }
 
 @media (max-width: 1199px) {
-  .item-banner.style9 .banner-content {
-    padding-top: 55px !important;
-    padding-bottom: 58px !important;
-    padding-left: 30px !important;
-    padding-right: 40% !important;
+  .item-banner.style9 .inner {
+    min-height: 240px !important;
   }
 
-  .item-banner.style9 .title {
-    font-size: 28px;
+  .item-banner.style9 .banner-content {
+    padding: 0 20px 20px 24px !important;
   }
 }
 
 @media (max-width: 767px) {
-  .item-banner.style9 .banner-content {
-    padding: 40px 25px !important;
+  .item-banner.style9 .inner {
+    min-height: 205px !important;
   }
 
-  .item-banner.style9 .code {
-    white-space: normal;
+  .item-banner.style9 .banner-content {
+    padding: 0 16px 16px 18px !important;
   }
 }
 

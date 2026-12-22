@@ -35,19 +35,11 @@ function TopPromoBannersComponent({
                 >
                   <BannerBgImage
                     src={card1.image}
-                    alt={card1.title || "3Uqab Perfume Offer"}
+                    alt="3Uqab Perfume Offer"
                     placeholderColor="#f4efe6"
                     ready={isReady}
                   />
                   <div className="banner-content" style={{ position: "relative", zIndex: 1 }}>
-                    <h4 className="app-subtitle">{card1.subtitle}</h4>
-                    <h3 className="title" style={{ whiteSpace: "pre-line" }}>
-                      {card1.title}
-                    </h3>
-                    <div className="code">
-                      Use promo Code:{" "}
-                      <span className="nummer-code">{card1.code}</span>
-                    </div>
                     <Link
                       href={card1.link || "/shop"}
                       className="button btn-shop-now"
@@ -75,19 +67,11 @@ function TopPromoBannersComponent({
                 >
                   <BannerBgImage
                     src={card2.image}
-                    alt={card2.title || "3Uqab Luxury Collection"}
+                    alt="3Uqab Luxury Collection"
                     placeholderColor="#efe9df"
                     ready={isReady}
                   />
                   <div className="banner-content" style={{ position: "relative", zIndex: 1 }}>
-                    <h4 className="app-subtitle">{card2.subtitle}</h4>
-                    <h3 className="title" style={{ whiteSpace: "pre-line" }}>
-                      {card2.title}
-                    </h3>
-                    <div className="code">
-                      Use promo Code:{" "}
-                      <span className="nummer-code">{card2.code}</span>
-                    </div>
                     <Link
                       href={card2.link || "/shop"}
                       className="button btn-shop-now"

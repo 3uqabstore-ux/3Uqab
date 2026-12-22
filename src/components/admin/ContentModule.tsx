@@ -555,77 +555,24 @@ export default function ContentModule() {
               <div className="admin-card">
                 <h4 className="admin-card-title">Card 1 (Left Card)</h4>
                 <div className="admin-form-group">
-                  <label className="admin-label">Small Subtitle</label>
+                  <label className="admin-label">Button Link</label>
                   <input
                     type="text"
                     className="admin-input"
-                    value={promosState.homeCard1.subtitle}
+                    value={promosState.homeCard1.link}
                     onChange={(e) =>
                       setPromosState({
                         ...promosState,
                         homeCard1: {
                           ...promosState.homeCard1,
-                          subtitle: e.target.value,
+                          link: e.target.value,
                         },
                       })
                     }
                   />
-                </div>
-                <div className="admin-form-group">
-                  <label className="admin-label">Main Title</label>
-                  <input
-                    type="text"
-                    className="admin-input"
-                    value={promosState.homeCard1.title}
-                    onChange={(e) =>
-                      setPromosState({
-                        ...promosState,
-                        homeCard1: {
-                          ...promosState.homeCard1,
-                          title: e.target.value,
-                        },
-                      })
-                    }
-                  />
-                </div>
-                <div className="admin-grid-2">
-                  <div className="admin-form-group">
-                    <label className="admin-label">Promo Code</label>
-                    <input
-                      type="text"
-                      className="admin-input"
-                      value={promosState.homeCard1.code}
-                      onChange={(e) =>
-                        setPromosState({
-                          ...promosState,
-                          homeCard1: {
-                            ...promosState.homeCard1,
-                            code: e.target.value,
-                          },
-                        })
-                      }
-                    />
-                  </div>
-                  <div className="admin-form-group">
-                    <label className="admin-label">Button Link</label>
-                    <input
-                      type="text"
-                      className="admin-input"
-                      value={promosState.homeCard1.link}
-                      onChange={(e) =>
-                        setPromosState({
-                          ...promosState,
-                          homeCard1: {
-                            ...promosState.homeCard1,
-                            link: e.target.value,
-                          },
-                        })
-                      }
-                    />
-                  </div>
                 </div>
                 <ImageUploadField
-                  label="Card Background / Bottle Photo"
+                  label="Card Banner Image"
                   value={promosState.homeCard1.image || ""}
                   onChange={(url) =>
                     setPromosState({
@@ -641,77 +588,24 @@ export default function ContentModule() {
               <div className="admin-card">
                 <h4 className="admin-card-title">Card 2 (Right Card)</h4>
                 <div className="admin-form-group">
-                  <label className="admin-label">Small Subtitle</label>
+                  <label className="admin-label">Button Link</label>
                   <input
                     type="text"
                     className="admin-input"
-                    value={promosState.homeCard2.subtitle}
+                    value={promosState.homeCard2.link}
                     onChange={(e) =>
                       setPromosState({
                         ...promosState,
                         homeCard2: {
                           ...promosState.homeCard2,
-                          subtitle: e.target.value,
+                          link: e.target.value,
                         },
                       })
                     }
                   />
-                </div>
-                <div className="admin-form-group">
-                  <label className="admin-label">Main Title</label>
-                  <input
-                    type="text"
-                    className="admin-input"
-                    value={promosState.homeCard2.title}
-                    onChange={(e) =>
-                      setPromosState({
-                        ...promosState,
-                        homeCard2: {
-                          ...promosState.homeCard2,
-                          title: e.target.value,
-                        },
-                      })
-                    }
-                  />
-                </div>
-                <div className="admin-grid-2">
-                  <div className="admin-form-group">
-                    <label className="admin-label">Promo Code</label>
-                    <input
-                      type="text"
-                      className="admin-input"
-                      value={promosState.homeCard2.code}
-                      onChange={(e) =>
-                        setPromosState({
-                          ...promosState,
-                          homeCard2: {
-                            ...promosState.homeCard2,
-                            code: e.target.value,
-                          },
-                        })
-                      }
-                    />
-                  </div>
-                  <div className="admin-form-group">
-                    <label className="admin-label">Button Link</label>
-                    <input
-                      type="text"
-                      className="admin-input"
-                      value={promosState.homeCard2.link}
-                      onChange={(e) =>
-                        setPromosState({
-                          ...promosState,
-                          homeCard2: {
-                            ...promosState.homeCard2,
-                            link: e.target.value,
-                          },
-                        })
-                      }
-                    />
-                  </div>
                 </div>
                 <ImageUploadField
-                  label="Card Background / Bottle Photo"
+                  label="Card Banner Image"
                   value={promosState.homeCard2.image || ""}
                   onChange={(url) =>
                     setPromosState({
