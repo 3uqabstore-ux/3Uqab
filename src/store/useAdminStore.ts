@@ -28,6 +28,7 @@ interface AdminStoreState extends DatabaseSchema {
     adminNotes?: string;
     statusNote?: string;
   }) => Promise<OrderRecord | null>;
+  deleteOrderOnServer: (id: string) => Promise<boolean>;
   submitContactOnServer: (payload: {
     name: string;
     email: string;
@@ -185,6 +186,27 @@ export const useAdminStore = create<AdminStoreState>()((set, get) => ({
     } catch (err) {
       console.error("Failed to update order:", err);
       return null;
+    }
+  },
+
+  deleteOrderOnServer: async (id) => {
+    try {
+      const res = await fetch("/api/orders", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id }),
+      });
+      if (!res.ok) return false;
+      const { db } = (await res.json()) as {
+        deletedId: string;
+        db: DatabaseSchema;
+      };
+      set({ ...db });
+      broadcastStoreSync(db);
+      return true;
+    } catch (err) {
+      console.error("Failed to delete order:", err);
+      return false;
     }
   },
 

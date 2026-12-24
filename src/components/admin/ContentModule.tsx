@@ -1123,7 +1123,7 @@ export default function ContentModule() {
         >
           <div
             className="admin-modal"
-            style={{ maxWidth: "500px" }}
+            style={{ maxWidth: "560px", maxHeight: "90vh", overflowY: "auto" }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="admin-modal-header">
@@ -1390,7 +1390,7 @@ export default function ContentModule() {
         <div className="admin-backdrop" onClick={() => setVouchModalOpen(false)}>
           <div
             className="admin-modal"
-            style={{ maxWidth: "500px" }}
+            style={{ maxWidth: "560px", maxHeight: "90vh", overflowY: "auto" }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="admin-modal-header">
@@ -1526,6 +1526,55 @@ export default function ContentModule() {
 
                 {vouchScope === "SPECIFIC" && (
                   <div>
+                    {vouchProductIds.length > 0 && (
+                      <div
+                        style={{
+                          display: "flex",
+                          flexWrap: "wrap",
+                          gap: "6px",
+                          marginBottom: "8px",
+                        }}
+                      >
+                        {vouchProductIds.map((pid) => {
+                          const prod = products.find((p) => p.id === pid);
+                          return (
+                            <span
+                              key={pid}
+                              style={{
+                                display: "inline-flex",
+                                alignItems: "center",
+                                gap: "6px",
+                                background: "#f4ede4",
+                                color: "#78350f",
+                                border: "1px solid #e3d2ba",
+                                borderRadius: "14px",
+                                padding: "2px 8px",
+                                fontSize: "11px",
+                                fontWeight: 600,
+                              }}
+                            >
+                              {prod?.name || pid}
+                              <button
+                                type="button"
+                                onClick={() => toggleVouchProduct(pid)}
+                                style={{
+                                  border: "none",
+                                  background: "transparent",
+                                  color: "#9a3412",
+                                  cursor: "pointer",
+                                  padding: 0,
+                                  fontWeight: 700,
+                                  lineHeight: 1,
+                                }}
+                                aria-label={`Remove ${prod?.name || pid}`}
+                              >
+                                ×
+                              </button>
+                            </span>
+                          );
+                        })}
+                      </div>
+                    )}
                     <input
                       type="text"
                       className="admin-input"

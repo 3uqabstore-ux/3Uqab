@@ -42,6 +42,7 @@ export default function OrdersModule() {
   const orders = useAdminStore((s) => s.orders);
   const settings = useAdminStore((s) => s.settings);
   const updateOrderOnServer = useAdminStore((s) => s.updateOrderOnServer);
+  const deleteOrderOnServer = useAdminStore((s) => s.deleteOrderOnServer);
 
   const [statusFilter, setStatusFilter] = useState<string>("ALL");
   const [searchQuery, setSearchQuery] = useState<string>("");
@@ -91,6 +92,26 @@ export default function OrdersModule() {
     if (updated) {
       setSelectedOrder(updated);
       toast.success(`Order #${updated.orderNumber} saved!`);
+    }
+  };
+
+  const handleDeleteOrder = async (order: OrderRecord) => {
+    const confirmed = window.confirm(
+      `Are you sure you want to permanently delete Order #${order.orderNumber} (${order.firstName} ${order.lastName})?`
+    );
+    if (!confirmed) return;
+
+    const ok = await deleteOrderOnServer(order.id);
+    if (ok) {
+      if (selectedOrder?.id === order.id) {
+        setSelectedOrder(null);
+      }
+      if (invoiceOrder?.id === order.id) {
+        setInvoiceOrder(null);
+      }
+      toast.success(`Order #${order.orderNumber} deleted.`);
+    } else {
+      toast.error("Failed to delete order. Please try again.");
     }
   };
 
@@ -280,6 +301,15 @@ export default function OrdersModule() {
                         title="Print Invoice"
                       >
                         <i className="fa fa-print"></i>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteOrder(order)}
+                        className="btn-admin btn-admin-sm btn-admin-danger"
+                        title="Delete Order"
+                        aria-label={`Delete Order #${order.orderNumber}`}
+                      >
+                        <i className="fa fa-trash-o"></i>
                       </button>
                     </div>
                   </td>
@@ -540,6 +570,15 @@ export default function OrdersModule() {
                   style={{ width: "100%" }}
                 >
                   Save Order
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleDeleteOrder(selectedOrder)}
+                  className="btn-admin btn-admin-danger"
+                  style={{ width: "100%", marginTop: "10px" }}
+                >
+                  <i className="fa fa-trash-o" style={{ marginRight: "6px" }}></i>
+                  Delete Order
                 </button>
               </form>
             </div>

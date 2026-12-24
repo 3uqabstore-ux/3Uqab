@@ -152,3 +152,39 @@ export async function PATCH(request: Request) {
     );
   }
 }
+
+export async function DELETE(request: Request) {
+  try {
+    const url = new URL(request.url);
+    let id = url.searchParams.get("id");
+    if (!id) {
+      const body = await request.json().catch(() => ({}));
+      id = body?.id;
+    }
+
+    if (!id) {
+      return NextResponse.json(
+        { error: "Order id is required" },
+        { status: 400 }
+      );
+    }
+
+    const db = await readDbAsync();
+    const exists = db.orders.some((o) => o.id === id);
+    if (!exists) {
+      return NextResponse.json({ error: "Order not found" }, { status: 404 });
+    }
+
+    db.orders = db.orders.filter((o) => o.id !== id);
+    await writeSliceAsync({ orders: db.orders });
+    revalidatePath("/", "layout");
+
+    return NextResponse.json({ deletedId: id, db });
+  } catch (error) {
+    console.error("Failed to delete order:", error);
+    return NextResponse.json(
+      { error: "Failed to delete order" },
+      { status: 500 }
+    );
+  }
+}

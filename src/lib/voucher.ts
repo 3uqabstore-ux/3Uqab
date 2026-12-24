@@ -46,7 +46,11 @@ function getEligibleCartItems(
   if (!applicableProductIds || applicableProductIds.length === 0) {
     return cart;
   }
-  return cart.filter((item) => applicableProductIds.includes(item.product.id));
+  return cart.filter(
+    (item) =>
+      applicableProductIds.includes(item.product.id) ||
+      applicableProductIds.includes(item.product.slug)
+  );
 }
 
 function formatProductList(
