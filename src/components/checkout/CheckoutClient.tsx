@@ -339,28 +339,42 @@ export default function CheckoutClient() {
         >
           {appliedVoucher && discountAmount > 0 ? (
             <div
+              role="status"
               style={{
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "space-between",
-                background: "#f2fbf5",
-                border: "1px solid #c3e6cb",
-                borderRadius: "20px",
-                padding: "8px 14px",
-                fontSize: "13px",
-                color: "#1e7e34",
+                gap: "10px",
+                background: "#f0fdf4",
+                border: "1px solid #bbf7d0",
+                borderRadius: "10px",
+                padding: "9px 12px",
+                fontSize: "12.5px",
+                lineHeight: 1.45,
+                color: "#166534",
               }}
             >
-              <span>
-                Promo <strong>{appliedVoucher.code}</strong> (-{settings.currency}{" "}
-                {discountAmount.toLocaleString()})
+              <span style={{ display: "flex", alignItems: "flex-start", gap: "8px" }}>
+                <i
+                  className="fa fa-check-circle"
+                  style={{ marginTop: "2px", flexShrink: 0 }}
+                  aria-hidden="true"
+                />
+                <span>
+                  Voucher &quot;{appliedVoucher.code}&quot; applied! You saved{" "}
+                  {settings.currency} {discountAmount.toLocaleString()}
+                  {appliedVoucher.discountType === "PERCENTAGE"
+                    ? ` (${appliedVoucher.discountValue}% off)`
+                    : ""}
+                  .
+                </span>
               </span>
               <button
                 type="button"
                 onClick={() => {
                   setAppliedVoucher(null);
                   setVoucherNotice(null);
-                  toast.success("Promo code removed.");
+                  toast.success("Voucher removed.");
                 }}
                 style={{
                   border: "none",
@@ -368,10 +382,13 @@ export default function CheckoutClient() {
                   color: "#dc3545",
                   fontWeight: 700,
                   cursor: "pointer",
-                  fontSize: "15px",
+                  fontSize: "16px",
                   lineHeight: 1,
+                  padding: "0 2px",
+                  flexShrink: 0,
                 }}
-                title="Remove promo code"
+                title="Remove voucher"
+                aria-label="Remove voucher"
               >
                 ×
               </button>
@@ -437,7 +454,7 @@ export default function CheckoutClient() {
               </button>
             </div>
           )}
-          {(voucherNotice || voucherCalc.infoMessage) && (
+          {(voucherCalc.infoMessage || (voucherNotice?.type === "info" && voucherNotice.text)) && (
             <div
               role="status"
               style={{
@@ -449,26 +466,13 @@ export default function CheckoutClient() {
                 display: "flex",
                 alignItems: "flex-start",
                 gap: "8px",
-                background:
-                  voucherNotice?.type === "success" && !voucherCalc.infoMessage
-                    ? "#f0fdf4"
-                    : "#fffbeb",
-                border:
-                  voucherNotice?.type === "success" && !voucherCalc.infoMessage
-                    ? "1px solid #bbf7d0"
-                    : "1px solid #fde68a",
-                color:
-                  voucherNotice?.type === "success" && !voucherCalc.infoMessage
-                    ? "#166534"
-                    : "#92400e",
+                background: "#fffbeb",
+                border: "1px solid #fde68a",
+                color: "#92400e",
               }}
             >
               <i
-                className={`fa ${
-                  voucherNotice?.type === "success" && !voucherCalc.infoMessage
-                    ? "fa-check-circle"
-                    : "fa-info-circle"
-                }`}
+                className="fa fa-info-circle"
                 style={{ marginTop: "2px", flexShrink: 0 }}
                 aria-hidden="true"
               />

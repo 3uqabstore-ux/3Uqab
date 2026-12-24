@@ -260,7 +260,7 @@ export default function CartClient() {
                                   className="button"
                                 ></a>
                               </div>
-                              {(voucherNotice || voucherCalc.infoMessage) && (
+                              {(voucherCalc.infoMessage || (voucherNotice?.type === "info" && voucherNotice.text)) && (
                                 <div
                                   role="status"
                                   style={{
@@ -274,52 +274,60 @@ export default function CartClient() {
                                     alignItems: "flex-start",
                                     gap: "8px",
                                     textAlign: "left",
-                                    background:
-                                      voucherNotice?.type === "success" && !voucherCalc.infoMessage
-                                        ? "#f0fdf4"
-                                        : "#fffbeb",
-                                    border:
-                                      voucherNotice?.type === "success" && !voucherCalc.infoMessage
-                                        ? "1px solid #bbf7d0"
-                                        : "1px solid #fde68a",
-                                    color:
-                                      voucherNotice?.type === "success" && !voucherCalc.infoMessage
-                                        ? "#166534"
-                                        : "#92400e",
+                                    background: "#fffbeb",
+                                    border: "1px solid #fde68a",
+                                    color: "#92400e",
                                   }}
                                 >
                                   <i
-                                    className={`fa ${
-                                      voucherNotice?.type === "success" && !voucherCalc.infoMessage
-                                        ? "fa-check-circle"
-                                        : "fa-info-circle"
-                                    }`}
+                                    className="fa fa-info-circle"
                                     style={{ marginTop: "2px", flexShrink: 0 }}
                                     aria-hidden="true"
                                   />
                                   <span>{voucherCalc.infoMessage || voucherNotice?.text}</span>
                                 </div>
                               )}
-                              <div className="order-total" style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "4px" }}>
-                                {appliedVoucher && (
-                                  <div style={{ fontSize: "13px", color: "#28a745", display: "flex", alignItems: "center", gap: "8px" }}>
+                              <div className="order-total" style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: "6px" }}>
+                                {appliedVoucher && discountAmount > 0 && (
+                                  <div
+                                    role="status"
+                                    style={{
+                                      fontSize: "12.5px",
+                                      color: "#166534",
+                                      background: "#f0fdf4",
+                                      border: "1px solid #bbf7d0",
+                                      borderRadius: "8px",
+                                      padding: "6px 10px",
+                                      display: "inline-flex",
+                                      alignItems: "center",
+                                      gap: "8px",
+                                    }}
+                                  >
+                                    <i className="fa fa-check-circle" aria-hidden="true" />
                                     <span>
-                                      Voucher &quot;{appliedVoucher.code}&quot; (-{settings.currency} {discountAmount.toFixed(0)})
+                                      Voucher &quot;{appliedVoucher.code}&quot; applied! You saved{" "}
+                                      {settings.currency} {discountAmount.toLocaleString()}
+                                      {appliedVoucher.discountType === "PERCENTAGE"
+                                        ? ` (${appliedVoucher.discountValue}% off)`
+                                        : ""}
+                                      .
                                     </span>
                                     <button
                                       type="button"
                                       onClick={() => {
                                         setAppliedVoucher(null);
+                                        setVoucherNotice(null);
                                         toast.success("Voucher removed.");
                                       }}
                                       title="Remove voucher"
+                                      aria-label="Remove voucher"
                                       style={{
                                         border: "none",
                                         background: "transparent",
                                         color: "#dc3545",
                                         fontWeight: 700,
                                         cursor: "pointer",
-                                        padding: "0 4px",
+                                        padding: "0 2px",
                                         fontSize: "15px",
                                         lineHeight: 1,
                                       }}
