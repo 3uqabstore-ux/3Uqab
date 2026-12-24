@@ -24,17 +24,17 @@ export default function InboxModule() {
   const [subModalOpen, setSubModalOpen] = useState(false);
   const [newSubEmail, setNewSubEmail] = useState("");
 
-  const handleMarkStatus = async (
+  const handleMarkStatus = (
     msg: ContactMessageRecord,
     status: "UNREAD" | "READ" | "REPLIED"
   ) => {
-    await updateMessageOnServer({ id: msg.id, status });
     toast.success(`Marked as ${status}.`);
+    void updateMessageOnServer({ id: msg.id, status });
   };
 
-  const handleDeleteMessage = async (msg: ContactMessageRecord) => {
-    await updateMessageOnServer({ id: msg.id, action: "delete" });
+  const handleDeleteMessage = (msg: ContactMessageRecord) => {
     toast.success("Message deleted.");
+    void updateMessageOnServer({ id: msg.id, action: "delete" });
   };
 
   const buildReplyWhatsApp = (msg: ContactMessageRecord) => {

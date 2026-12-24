@@ -115,16 +115,17 @@ export default function ContentModule() {
     setAnnModalOpen(true);
   };
 
-  const handleSaveAnnouncement = async (e: React.FormEvent) => {
+  const handleSaveAnnouncement = (e: React.FormEvent) => {
     e.preventDefault();
     if (!annText.trim()) return;
 
+    setAnnModalOpen(false);
     if (editingAnnId) {
       const next = announcements.map((a) =>
         a.id === editingAnnId ? { ...a, text: annText.trim() } : a
       );
-      await saveStoreSlice({ announcements: next });
       toast.success("Top bar text updated!");
+      void saveStoreSlice({ announcements: next });
     } else {
       const item: AnnouncementItem = {
         id: `ann-${Date.now()}`,
@@ -132,36 +133,35 @@ export default function ContentModule() {
         isActive: true,
         sortOrder: announcements.length + 1,
       };
-      await saveStoreSlice({ announcements: [...announcements, item] });
       toast.success("Added to Top Bar!");
+      void saveStoreSlice({ announcements: [...announcements, item] });
     }
-    setAnnModalOpen(false);
   };
 
-  const toggleAnnouncement = async (ann: AnnouncementItem) => {
+  const toggleAnnouncement = (ann: AnnouncementItem) => {
     const next = announcements.map((a) =>
       a.id === ann.id ? { ...a, isActive: !a.isActive } : a
     );
-    await saveStoreSlice({ announcements: next });
+    void saveStoreSlice({ announcements: next });
   };
 
-  const deleteAnnouncement = async (id: string) => {
+  const deleteAnnouncement = (id: string) => {
     const next = announcements.filter((a) => a.id !== id);
-    await saveStoreSlice({ announcements: next });
     toast.success("Removed.");
+    void saveStoreSlice({ announcements: next });
   };
 
   // Hero Slide handlers
-  const handleSaveHeroSlide = async (e: React.FormEvent) => {
+  const handleSaveHeroSlide = (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingHero) return;
     const exists = heroSlides.some((h) => h.id === editingHero.id);
     const next = exists
       ? heroSlides.map((h) => (h.id === editingHero.id ? editingHero : h))
       : [...heroSlides, editingHero];
-    await saveStoreSlice({ heroSlides: next });
     setEditingHero(null);
     toast.success("Hero banner saved!");
+    void saveStoreSlice({ heroSlides: next });
   };
 
   // Voucher Handlers
@@ -217,6 +217,7 @@ export default function ContentModule() {
     const applicableIds = vouchScope === "SPECIFIC" ? vouchProductIds : [];
     const cleanExpiry = vouchExpiresAt.trim() || undefined;
 
+    setVouchModalOpen(false);
     if (editingVouchId) {
       const next = vouchers.map((v) =>
         v.id === editingVouchId
@@ -232,8 +233,8 @@ export default function ContentModule() {
             }
           : v
       );
-      await saveStoreSlice({ vouchers: next });
       toast.success(`Voucher "${cleanCode}" updated!`);
+      void saveStoreSlice({ vouchers: next });
     } else {
       const newV: VoucherItem = {
         id: `vouch-${Date.now()}`,
@@ -246,30 +247,29 @@ export default function ContentModule() {
         applicableProductIds: applicableIds,
         expiresAt: cleanExpiry,
       };
-      await saveStoreSlice({ vouchers: [newV, ...vouchers] });
       toast.success(`Voucher "${cleanCode}" created!`);
+      void saveStoreSlice({ vouchers: [newV, ...vouchers] });
     }
-    setVouchModalOpen(false);
   };
 
-  const toggleVoucher = async (v: VoucherItem) => {
+  const toggleVoucher = (v: VoucherItem) => {
     const next = vouchers.map((item) =>
       item.id === v.id ? { ...item, isActive: !item.isActive } : item
     );
-    await saveStoreSlice({ vouchers: next });
+    void saveStoreSlice({ vouchers: next });
   };
 
-  const deleteVoucher = async (id: string) => {
+  const deleteVoucher = (id: string) => {
     const next = vouchers.filter((v) => v.id !== id);
-    await saveStoreSlice({ vouchers: next });
     toast.success("Voucher deleted.");
+    void saveStoreSlice({ vouchers: next });
   };
 
   // Promo Banners Handler
-  const handleSavePromos = async (e: React.FormEvent) => {
+  const handleSavePromos = (e: React.FormEvent) => {
     e.preventDefault();
-    await saveStoreSlice({ promoBanners: promosState });
     toast.success("Promo banners updated successfully!");
+    void saveStoreSlice({ promoBanners: promosState });
   };
 
   // Testimonial handlers
@@ -291,10 +291,11 @@ export default function ContentModule() {
     setTestModalOpen(true);
   };
 
-  const handleSaveTestimonial = async (e: React.FormEvent) => {
+  const handleSaveTestimonial = (e: React.FormEvent) => {
     e.preventDefault();
     if (!testName.trim() || !testText.trim()) return;
 
+    setTestModalOpen(false);
     if (editingTestId) {
       const next = testimonials.map((t) =>
         t.id === editingTestId
@@ -307,8 +308,8 @@ export default function ContentModule() {
             }
           : t
       );
-      await saveStoreSlice({ testimonials: next });
       toast.success("Review updated!");
+      void saveStoreSlice({ testimonials: next });
     } else {
       const newItem: TestimonialItem = {
         id: `test-${Date.now()}`,
@@ -318,16 +319,15 @@ export default function ContentModule() {
         text: testText.trim(),
         isActive: true,
       };
-      await saveStoreSlice({ testimonials: [...testimonials, newItem] });
       toast.success("Review added!");
+      void saveStoreSlice({ testimonials: [...testimonials, newItem] });
     }
-    setTestModalOpen(false);
   };
 
-  const deleteTestimonial = async (id: string) => {
+  const deleteTestimonial = (id: string) => {
     const next = testimonials.filter((t) => t.id !== id);
-    await saveStoreSlice({ testimonials: next });
     toast.success("Review removed.");
+    void saveStoreSlice({ testimonials: next });
   };
 
   return (

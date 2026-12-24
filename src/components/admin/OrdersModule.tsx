@@ -78,41 +78,35 @@ export default function OrdersModule() {
     });
   }, [orders, statusFilter, searchQuery]);
 
-  const handleSaveOrderUpdate = async (e: React.FormEvent) => {
+  const handleSaveOrderUpdate = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedOrder) return;
 
-    const updated = await updateOrderOnServer({
-      id: selectedOrder.id,
+    const targetOrder = selectedOrder;
+    setSelectedOrder(null);
+    toast.success(`Order #${targetOrder.orderNumber} saved!`);
+    void updateOrderOnServer({
+      id: targetOrder.id,
       status: editStatus,
       paymentStatus: editPaymentStatus,
       adminNotes: editNotes,
     });
-
-    if (updated) {
-      setSelectedOrder(updated);
-      toast.success(`Order #${updated.orderNumber} saved!`);
-    }
   };
 
-  const handleDeleteOrder = async (order: OrderRecord) => {
+  const handleDeleteOrder = (order: OrderRecord) => {
     const confirmed = window.confirm(
       `Are you sure you want to permanently delete Order #${order.orderNumber} (${order.firstName} ${order.lastName})?`
     );
     if (!confirmed) return;
 
-    const ok = await deleteOrderOnServer(order.id);
-    if (ok) {
-      if (selectedOrder?.id === order.id) {
-        setSelectedOrder(null);
-      }
-      if (invoiceOrder?.id === order.id) {
-        setInvoiceOrder(null);
-      }
-      toast.success(`Order #${order.orderNumber} deleted.`);
-    } else {
-      toast.error("Failed to delete order. Please try again.");
+    if (selectedOrder?.id === order.id) {
+      setSelectedOrder(null);
     }
+    if (invoiceOrder?.id === order.id) {
+      setInvoiceOrder(null);
+    }
+    toast.success(`Order #${order.orderNumber} deleted.`);
+    void deleteOrderOnServer(order.id);
   };
 
   const buildWhatsAppUrl = (

@@ -109,15 +109,15 @@ export default function BlogsModule() {
       ? blogs.map((b) => (b.id === editingId ? newPost : b))
       : [newPost, ...blogs];
 
-    await saveStoreSlice({ blogs: next });
     setModalOpen(false);
     toast.success(editingId ? "Blog updated!" : "Blog published!");
+    void saveStoreSlice({ blogs: next });
   };
 
-  const handleDeleteBlog = async (post: AdminBlogPost) => {
+  const handleDeleteBlog = (post: AdminBlogPost) => {
     const next = blogs.filter((b) => b.id !== post.id);
-    await saveStoreSlice({ blogs: next });
     toast.success(`Deleted "${post.title}".`);
+    void saveStoreSlice({ blogs: next });
   };
 
   return (

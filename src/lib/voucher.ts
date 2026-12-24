@@ -134,7 +134,7 @@ export function validateVoucherCode(params: {
       return {
         ok: false,
         status: "product_mismatch",
-        message: `Voucher "${found.code}" is only valid for: ${eligibleNames}. It cannot be applied to the items currently in your bag.`,
+        message: `Voucher "${found.code}" is only valid for: ${eligibleNames}.`,
         discountAmount: 0,
       };
     }
@@ -174,11 +174,10 @@ export function validateVoucherCode(params: {
 
     const message = hasIneligibleItems
       ? `Voucher "${found.code}" applied to eligible item(s) only (${eligibleItemNames}) — you saved ${currency} ${discountAmount.toLocaleString()}!`
-      : `Voucher "${found.code}" applied! You saved ${currency} ${discountAmount.toLocaleString()} (${
-          found.discountType === "PERCENTAGE"
-            ? `${found.discountValue}% off`
-            : `${currency} ${found.discountValue.toLocaleString()} off`
-        }).`;
+      : `Voucher "${found.code}" applied! You saved ${currency} ${discountAmount.toLocaleString()} (${found.discountType === "PERCENTAGE"
+        ? `${found.discountValue}% off`
+        : `${currency} ${found.discountValue.toLocaleString()} off`
+      }).`;
 
     return {
       ok: true,
@@ -247,7 +246,7 @@ export function calculateAppliedVoucherDiscount(params: {
 
   const restrictedIds =
     appliedVoucher.applicableProductIds &&
-    appliedVoucher.applicableProductIds.length > 0
+      appliedVoucher.applicableProductIds.length > 0
       ? appliedVoucher.applicableProductIds
       : undefined;
 
@@ -276,9 +275,8 @@ export function calculateAppliedVoucherDiscount(params: {
       discountAmount: 0,
       eligibleSubtotal,
       isApplicable: false,
-      infoMessage: `Add ${currency} ${(appliedVoucher.minOrderAmount - eligibleSubtotal).toLocaleString()} more${
-        restrictedIds ? " of eligible items" : ""
-      } to activate voucher "${appliedVoucher.code}".`,
+      infoMessage: `Add ${currency} ${(appliedVoucher.minOrderAmount - eligibleSubtotal).toLocaleString()} more${restrictedIds ? " of eligible items" : ""
+        } to activate voucher "${appliedVoucher.code}".`,
     };
   }
 

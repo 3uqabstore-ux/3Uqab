@@ -18,14 +18,15 @@ export default function SettingsModule() {
     setTagsInput(settings.popularTags.join(", "));
   }, [settings]);
 
-  const handleSaveSettings = async (e: React.FormEvent) => {
+  const handleSaveSettings = (e: React.FormEvent) => {
     e.preventDefault();
     const parsedTags = tagsInput
       .split(",")
       .map((t) => t.trim())
       .filter(Boolean);
 
-    await saveStoreSlice({
+    toast.success("Settings saved!");
+    void saveStoreSlice({
       settings: {
         ...formState,
         popularTags: parsedTags,
@@ -38,7 +39,6 @@ export default function SettingsModule() {
         },
       },
     });
-    toast.success("Settings saved!");
   };
 
   return (

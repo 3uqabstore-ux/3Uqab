@@ -247,27 +247,27 @@ export default function ProductsModule() {
       ? products.map((p) => (p.id === editingId ? newProductObj : p))
       : [newProductObj, ...products];
 
-    await saveStoreSlice({ products: nextList });
     setModalOpen(false);
     toast.success(
       editingId ? `Updated "${newProductObj.name}"!` : `Added "${newProductObj.name}"!`
     );
+    void saveStoreSlice({ products: nextList });
   };
 
-  const handleDeleteProduct = async (prod: AdminProduct) => {
+  const handleDeleteProduct = (prod: AdminProduct) => {
     const nextList = products.filter((p) => p.id !== prod.id);
-    await saveStoreSlice({ products: nextList });
     toast.success(`Removed "${prod.name}".`);
+    void saveStoreSlice({ products: nextList });
   };
 
-  const handleQuickStockAdjust = async (prod: AdminProduct, delta: number) => {
+  const handleQuickStockAdjust = (prod: AdminProduct, delta: number) => {
     const nextQty = Math.max(0, (prod.stockQuantity ?? 20) + delta);
     const nextList = products.map((p) =>
       p.id === prod.id
         ? { ...p, stockQuantity: nextQty, inStock: nextQty > 0 }
         : p
     );
-    await saveStoreSlice({ products: nextList });
+    void saveStoreSlice({ products: nextList });
   };
 
   return (

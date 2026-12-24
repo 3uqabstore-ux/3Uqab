@@ -71,8 +71,9 @@ export default function CategoriesModule() {
             }
           : c
       );
-      await saveStoreSlice({ categories: next });
+      setModalOpen(false);
       toast.success(`Updated "${name}"!`);
+      void saveStoreSlice({ categories: next });
     } else {
       const newCat: CategoryItem = {
         id: `cat-${Date.now()}`,
@@ -85,25 +86,24 @@ export default function CategoriesModule() {
         showInNav,
         sortOrder: categories.length + 1,
       };
-      await saveStoreSlice({ categories: [...categories, newCat] });
+      setModalOpen(false);
       toast.success(`Added "${name}"!`);
+      void saveStoreSlice({ categories: [...categories, newCat] });
     }
-
-    setModalOpen(false);
   };
 
-  const toggleActive = async (cat: CategoryItem) => {
+  const toggleActive = (cat: CategoryItem) => {
     const next = categories.map((c) =>
       c.id === cat.id ? { ...c, isActive: !c.isActive } : c
     );
-    await saveStoreSlice({ categories: next });
     toast.success(`Updated "${cat.name}".`);
+    void saveStoreSlice({ categories: next });
   };
 
-  const handleDelete = async (cat: CategoryItem) => {
+  const handleDelete = (cat: CategoryItem) => {
     const next = categories.filter((c) => c.id !== cat.id);
-    await saveStoreSlice({ categories: next });
     toast.success(`Deleted "${cat.name}".`);
+    void saveStoreSlice({ categories: next });
   };
 
   return (

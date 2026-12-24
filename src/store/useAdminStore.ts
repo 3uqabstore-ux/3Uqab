@@ -1,6 +1,7 @@
 "use client";
 
 import { create } from "zustand";
+import toast from "react-hot-toast";
 import {
   DatabaseSchema,
   getInitialDatabaseSeed,
@@ -127,6 +128,13 @@ export const useAdminStore = create<AdminStoreState>()((set, get) => ({
   },
 
   saveStoreSlice: async (partial) => {
+    const prevState = get();
+    const rollbackSlice: Partial<DatabaseSchema> = {};
+    (Object.keys(partial) as Array<keyof DatabaseSchema>).forEach((key) => {
+      // Snapshot each updated slice so we can cleanly revert on failure
+      (rollbackSlice as Record<string, unknown>)[key] = prevState[key];
+    });
+
     set((state) => ({ ...state, ...partial, isSaving: true }));
     try {
       const res = await fetch("/api/store", {
@@ -134,16 +142,16 @@ export const useAdminStore = create<AdminStoreState>()((set, get) => ({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(partial),
       });
-      if (res.ok) {
-        const data = (await res.json()) as DatabaseSchema;
-        set({ ...data, isSaving: false });
-        broadcastStoreSync(data);
-      } else {
-        set({ isSaving: false });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
       }
+      const data = (await res.json()) as DatabaseSchema;
+      set({ ...data, isSaving: false });
+      broadcastStoreSync(data);
     } catch (err) {
-      console.error("Failed to save store slice:", err);
-      set({ isSaving: false });
+      console.error("Failed to save store slice — reverting:", err);
+      set((state) => ({ ...state, ...rollbackSlice, isSaving: false }));
+      toast.error("Could not save changes to server. Reverted.");
     }
   },
 
@@ -169,43 +177,71 @@ export const useAdminStore = create<AdminStoreState>()((set, get) => ({
   },
 
   updateOrderOnServer: async (payload) => {
+    const prevOrders = get().orders;
+    const optimisticOrders = prevOrders.map((o) =>
+      o.id === payload.id
+        ? {
+            ...o,
+            status: payload.status ?? o.status,
+            paymentStatus: payload.paymentStatus ?? o.paymentStatus,
+            courierName: payload.courierName ?? o.courierName,
+            trackingNumber: payload.trackingNumber ?? o.trackingNumber,
+            trackingUrl: payload.trackingUrl ?? o.trackingUrl,
+            adminNotes: payload.adminNotes ?? o.adminNotes,
+          }
+        : o
+    );
+    const optimisticOrder =
+      optimisticOrders.find((o) => o.id === payload.id) || null;
+    set({ orders: optimisticOrders, isSaving: true });
+
     try {
       const res = await fetch("/api/orders", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      if (!res.ok) return null;
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const { order, db } = (await res.json()) as {
         order: OrderRecord;
         db: DatabaseSchema;
       };
-      set({ ...db });
+      set({ ...db, isSaving: false });
       broadcastStoreSync(db);
       return order;
     } catch (err) {
-      console.error("Failed to update order:", err);
-      return null;
+      console.error("Failed to update order — reverting:", err);
+      set({ orders: prevOrders, isSaving: false });
+      toast.error("Failed to update order. Changes reverted.");
+      return optimisticOrder ? null : null;
     }
   },
 
   deleteOrderOnServer: async (id) => {
+    const prevOrders = get().orders;
+    set({
+      orders: prevOrders.filter((o) => o.id !== id),
+      isSaving: true,
+    });
+
     try {
       const res = await fetch("/api/orders", {
         method: "DELETE",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ id }),
       });
-      if (!res.ok) return false;
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const { db } = (await res.json()) as {
         deletedId: string;
         db: DatabaseSchema;
       };
-      set({ ...db });
+      set({ ...db, isSaving: false });
       broadcastStoreSync(db);
       return true;
     } catch (err) {
-      console.error("Failed to delete order:", err);
+      console.error("Failed to delete order — reverting:", err);
+      set({ orders: prevOrders, isSaving: false });
+      toast.error("Failed to delete order. Reverted.");
       return false;
     }
   },
@@ -229,18 +265,31 @@ export const useAdminStore = create<AdminStoreState>()((set, get) => ({
   },
 
   updateMessageOnServer: async (payload) => {
+    const prevMessages = get().messages;
+    const nextMessages =
+      payload.action === "delete"
+        ? prevMessages.filter((m) => m.id !== payload.id)
+        : prevMessages.map((m) =>
+            m.id === payload.id && payload.status
+              ? { ...m, status: payload.status }
+              : m
+          );
+    set({ messages: nextMessages, isSaving: true });
+
     try {
       const res = await fetch("/api/contact", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      if (!res.ok) return;
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const { db } = (await res.json()) as { db: DatabaseSchema };
-      set({ ...db });
+      set({ ...db, isSaving: false });
       broadcastStoreSync(db);
     } catch (err) {
-      console.error("Failed to update message:", err);
+      console.error("Failed to update message — reverting:", err);
+      set({ messages: prevMessages, isSaving: false });
+      toast.error("Failed to update message. Reverted.");
     }
   },
 
@@ -263,18 +312,31 @@ export const useAdminStore = create<AdminStoreState>()((set, get) => ({
   },
 
   updateSubscriberOnServer: async (payload) => {
+    const prevSubscribers = get().subscribers;
+    const nextSubscribers =
+      payload.action === "delete"
+        ? prevSubscribers.filter((s) => s.id !== payload.id)
+        : prevSubscribers.map((s) =>
+            s.id === payload.id && payload.isActive !== undefined
+              ? { ...s, isActive: payload.isActive }
+              : s
+          );
+    set({ subscribers: nextSubscribers, isSaving: true });
+
     try {
       const res = await fetch("/api/newsletter", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      if (!res.ok) return;
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const { db } = (await res.json()) as { db: DatabaseSchema };
-      set({ ...db });
+      set({ ...db, isSaving: false });
       broadcastStoreSync(db);
     } catch (err) {
-      console.error("Failed to update subscriber:", err);
+      console.error("Failed to update subscriber — reverting:", err);
+      set({ subscribers: prevSubscribers, isSaving: false });
+      toast.error("Failed to update subscriber. Reverted.");
     }
   },
 }));
