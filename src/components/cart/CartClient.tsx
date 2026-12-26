@@ -12,6 +12,7 @@ import {
   validateVoucherCode,
   calculateAppliedVoucherDiscount,
 } from "@/lib/voucher";
+import { maskVoucherCode } from "@/lib/inputMasks";
 
 export default function CartClient() {
   const router = useRouter();
@@ -249,7 +250,7 @@ export default function CartClient() {
                                   type="text"
                                   value={coupon}
                                   onChange={(e) => {
-                                    setCoupon(e.target.value);
+                                    setCoupon(maskVoucherCode(e.target.value));
                                     if (voucherNotice) setVoucherNotice(null);
                                   }}
                                   className="input-text"

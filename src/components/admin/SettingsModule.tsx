@@ -5,6 +5,7 @@ import toast from "react-hot-toast";
 import { useAdminStore } from "@/store/useAdminStore";
 import { siteConfig, assetsConfig } from "@/config";
 import ImageUploadField from "./ImageUploadField";
+import { maskPakistanPhone, maskEmail } from "@/lib/inputMasks";
 
 export default function SettingsModule() {
   const settings = useAdminStore((s) => s.settings);
@@ -161,14 +162,15 @@ export default function SettingsModule() {
                   WhatsApp Number *
                 </label>
                 <input
-                  type="text"
+                  type="tel"
+                  inputMode="tel"
                   className="admin-input"
                   required
                   value={formState.whatsappNumber}
                   onChange={(e) =>
                     setFormState({
                       ...formState,
-                      whatsappNumber: e.target.value,
+                      whatsappNumber: maskPakistanPhone(e.target.value),
                     })
                   }
                 />
@@ -179,13 +181,17 @@ export default function SettingsModule() {
               <div className="admin-form-group">
                 <label className="admin-label">Phone Number</label>
                 <input
-                  type="text"
+                  type="tel"
+                  inputMode="tel"
                   className="admin-input"
                   value={formState.contact.phone}
                   onChange={(e) =>
                     setFormState({
                       ...formState,
-                      contact: { ...formState.contact, phone: e.target.value },
+                      contact: {
+                        ...formState.contact,
+                        phone: maskPakistanPhone(e.target.value),
+                      },
                     })
                   }
                 />
@@ -194,12 +200,16 @@ export default function SettingsModule() {
                 <label className="admin-label">Email Address</label>
                 <input
                   type="email"
+                  inputMode="email"
                   className="admin-input"
                   value={formState.contact.email}
                   onChange={(e) =>
                     setFormState({
                       ...formState,
-                      contact: { ...formState.contact, email: e.target.value },
+                      contact: {
+                        ...formState.contact,
+                        email: maskEmail(e.target.value),
+                      },
                     })
                   }
                 />

@@ -17,6 +17,17 @@ import {
   validateVoucherCode,
   calculateAppliedVoucherDiscount,
 } from "@/lib/voucher";
+import {
+  NAME_REGEX,
+  EMAIL_REGEX,
+  PAKISTAN_PHONE_REGEX,
+  ADDRESS_REGEX,
+  maskName,
+  maskEmail,
+  maskPakistanPhone,
+  maskVoucherCode,
+  maskAddress,
+} from "@/lib/inputMasks";
 
 interface ShippingFormValues {
   firstName: string;
@@ -53,13 +64,19 @@ export default function CheckoutClient() {
   const [placedOrder, setPlacedOrder] = useState<OrderRecord | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const { register, handleSubmit, watch, setValue } =
-    useForm<ShippingFormValues>({
-      defaultValues: {
-        state: "Sindh",
-        city: "Karachi",
-      },
-    });
+  const {
+    register,
+    handleSubmit,
+    watch,
+    setValue,
+    formState: { errors },
+  } = useForm<ShippingFormValues>({
+    mode: "onBlur",
+    defaultValues: {
+      state: "Sindh",
+      city: "Karachi",
+    },
+  });
 
   const selectedProvince = watch("state");
   const selectedCity = watch("city");
@@ -407,7 +424,7 @@ export default function CheckoutClient() {
                 type="text"
                 value={couponInput}
                 onChange={(e) => {
-                  setCouponInput(e.target.value);
+                  setCouponInput(maskVoucherCode(e.target.value));
                   if (voucherNotice) setVoucherNotice(null);
                 }}
                 onKeyDown={(e) => {
@@ -542,7 +559,10 @@ export default function CheckoutClient() {
         <div className="checkout-wrapp">
           {step === "shipping" && (
             <form
-              onSubmit={handleSubmit(onSubmitOrder)}
+              onSubmit={handleSubmit(onSubmitOrder, () => {
+                toast.error("Please fix the highlighted fields before placing your order.");
+              })}
+              noValidate
               className="shipping-address-form-wrapp"
             >
               <div className="shipping-address-form checkout-form">
@@ -552,44 +572,112 @@ export default function CheckoutClient() {
                     <p className="form-row form-row-first">
                       <label className="text">First name *</label>
                       <input
-                        {...register("firstName", { required: true })}
+                        {...register("firstName", {
+                          required: "First name is required",
+                          pattern: {
+                            value: NAME_REGEX,
+                            message: "Enter a valid first name (letters only, min 2 chars)",
+                          },
+                          onChange: (e) => {
+                            const masked = maskName(e.target.value);
+                            e.target.value = masked;
+                            setValue("firstName", masked, { shouldValidate: true });
+                          },
+                        })}
                         title="first"
                         type="text"
+                        placeholder="e.g. Ali"
                         className="input-text"
-                        required
+                        style={errors.firstName ? { borderColor: "#dc2626" } : undefined}
                       />
+                      {errors.firstName && (
+                        <span style={{ display: "block", color: "#dc2626", fontSize: "11.5px", marginTop: "4px" }}>
+                          {errors.firstName.message}
+                        </span>
+                      )}
                     </p>
                     <p className="form-row form-row-last">
                       <label className="text">Last name *</label>
                       <input
-                        {...register("lastName", { required: true })}
+                        {...register("lastName", {
+                          required: "Last name is required",
+                          pattern: {
+                            value: NAME_REGEX,
+                            message: "Enter a valid last name (letters only, min 2 chars)",
+                          },
+                          onChange: (e) => {
+                            const masked = maskName(e.target.value);
+                            e.target.value = masked;
+                            setValue("lastName", masked, { shouldValidate: true });
+                          },
+                        })}
                         title="last"
                         type="text"
+                        placeholder="e.g. Khan"
                         className="input-text"
-                        required
+                        style={errors.lastName ? { borderColor: "#dc2626" } : undefined}
                       />
+                      {errors.lastName && (
+                        <span style={{ display: "block", color: "#dc2626", fontSize: "11.5px", marginTop: "4px" }}>
+                          {errors.lastName.message}
+                        </span>
+                      )}
                     </p>
                     <p className="form-row form-row-first">
                       <label className="text">Email Address *</label>
                       <input
-                        {...register("email", { required: true })}
+                        {...register("email", {
+                          required: "Email address is required",
+                          pattern: {
+                            value: EMAIL_REGEX,
+                            message: "Enter a valid email address (e.g. name@example.com)",
+                          },
+                          onChange: (e) => {
+                            const masked = maskEmail(e.target.value);
+                            e.target.value = masked;
+                            setValue("email", masked, { shouldValidate: true });
+                          },
+                        })}
                         title="email"
                         type="email"
+                        inputMode="email"
                         placeholder="you@example.com"
                         className="input-text"
-                        required
+                        style={errors.email ? { borderColor: "#dc2626" } : undefined}
                       />
+                      {errors.email && (
+                        <span style={{ display: "block", color: "#dc2626", fontSize: "11.5px", marginTop: "4px" }}>
+                          {errors.email.message}
+                        </span>
+                      )}
                     </p>
                     <p className="form-row form-row-last">
                       <label className="text">Phone Number *</label>
                       <input
-                        {...register("phone", { required: true })}
+                        {...register("phone", {
+                          required: "Phone number is required",
+                          pattern: {
+                            value: PAKISTAN_PHONE_REGEX,
+                            message: "Enter a valid PK mobile (03XX-XXXXXXX or +92 3XX XXXXXXX)",
+                          },
+                          onChange: (e) => {
+                            const masked = maskPakistanPhone(e.target.value);
+                            e.target.value = masked;
+                            setValue("phone", masked, { shouldValidate: true });
+                          },
+                        })}
                         title="phone"
-                        type="text"
-                        placeholder="+92 314 9784156"
+                        type="tel"
+                        inputMode="tel"
+                        placeholder="0314-9784156 or +92 314 9784156"
                         className="input-text"
-                        required
+                        style={errors.phone ? { borderColor: "#dc2626" } : undefined}
                       />
+                      {errors.phone && (
+                        <span style={{ display: "block", color: "#dc2626", fontSize: "11.5px", marginTop: "4px" }}>
+                          {errors.phone.message}
+                        </span>
+                      )}
                     </p>
                     <p className="form-row form-row-first">
                       <label className="text">Province / State</label>
@@ -627,20 +715,35 @@ export default function CheckoutClient() {
                     >
                       <label className="text">Complete Street Address *</label>
                       <textarea
-                        {...register("address", { required: true })}
+                        {...register("address", {
+                          required: "Complete delivery address is required",
+                          pattern: {
+                            value: ADDRESS_REGEX,
+                            message: "Please enter a complete address (at least 8 characters)",
+                          },
+                          onChange: (e) => {
+                            const masked = maskAddress(e.target.value);
+                            e.target.value = masked;
+                            setValue("address", masked, { shouldValidate: true });
+                          },
+                        })}
                         title="address"
                         rows={3}
                         placeholder="House #, Street, Area"
                         className="input-text"
-                        required
                         style={{
                           width: "100%",
                           borderRadius: "20px",
                           padding: "12px 20px",
-                          border: "1px solid #eeeeee",
+                          border: errors.address ? "1px solid #dc2626" : "1px solid #eeeeee",
                           resize: "vertical",
                         }}
                       />
+                      {errors.address && (
+                        <span style={{ display: "block", color: "#dc2626", fontSize: "11.5px", marginTop: "4px" }}>
+                          {errors.address.message}
+                        </span>
+                      )}
                     </p>
                     <p
                       className="form-row"

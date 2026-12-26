@@ -11,6 +11,7 @@ import {
   PromoBannersRecord,
 } from "@/data/initialStoreSeed";
 import ImageUploadField from "./ImageUploadField";
+import { maskVoucherCode } from "@/lib/inputMasks";
 
 export default function ContentModule() {
   const announcements = useAdminStore((s) => s.announcements);
@@ -1414,7 +1415,7 @@ export default function ContentModule() {
                   required
                   placeholder="e.g. SUMMER30"
                   value={vouchCode}
-                  onChange={(e) => setVouchCode(e.target.value.toUpperCase())}
+                  onChange={(e) => setVouchCode(maskVoucherCode(e.target.value))}
                   style={{ textTransform: "uppercase", fontWeight: 700, letterSpacing: "1px" }}
                 />
               </div>
