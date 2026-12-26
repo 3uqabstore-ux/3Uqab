@@ -1,6 +1,5 @@
 import { VoucherItem, AdminProduct, StoreSettingsRecord } from "@/data/initialStoreSeed";
 import { AppliedVoucher, CartItem } from "@/store/useShopStore";
-import { businessConfig } from "@/config";
 
 export type VoucherValidationStatus =
   | "applied"
@@ -188,30 +187,7 @@ export function validateVoucherCode(params: {
     };
   }
 
-  // 2. Fallback to store-wide default promo code if configured
-  const defaultCode = (
-    settings.promoCode || businessConfig.promo.defaultCode
-  ).toUpperCase();
-  if (
-    cleanCode === defaultCode ||
-    businessConfig.promo.aliasCodes.includes(cleanCode)
-  ) {
-    const percent = businessConfig.promo.defaultDiscountPercent;
-    const discountAmount = Math.round((cartSubtotal * percent) / 100);
-    return {
-      ok: true,
-      status: "applied",
-      message: `Promo code "${cleanCode}" applied! ${percent}% off (${currency} ${discountAmount.toLocaleString()} saved).`,
-      voucher: {
-        code: cleanCode,
-        discountType: "PERCENTAGE",
-        discountValue: percent,
-      },
-      discountAmount,
-    };
-  }
-
-  // 3. Unknown / Invalid voucher code
+  // Only vouchers created in the Admin Vouchers tab are valid — no hardcoded fallback codes
   return {
     ok: false,
     status: "invalid",
@@ -228,11 +204,35 @@ export function calculateAppliedVoucherDiscount(params: {
   appliedVoucher: AppliedVoucher | null;
   cart: CartItem[];
   products: AdminProduct[];
+  vouchers?: VoucherItem[];
   currency?: string;
 }): VoucherDiscountSummary {
-  const { appliedVoucher, cart, products, currency = "Rs" } = params;
+  const { appliedVoucher, cart, products, vouchers, currency = "Rs" } = params;
   if (!appliedVoucher) {
     return { discountAmount: 0, eligibleSubtotal: 0, isApplicable: false };
+  }
+
+  // If live store vouchers are loaded, ensure this voucher still exists and is active
+  if (vouchers) {
+    const live = vouchers.find(
+      (v) => v.code.trim().toUpperCase() === appliedVoucher.code.trim().toUpperCase()
+    );
+    if (!live) {
+      return {
+        discountAmount: 0,
+        eligibleSubtotal: 0,
+        isApplicable: false,
+        infoMessage: `Voucher "${appliedVoucher.code}" is no longer available.`,
+      };
+    }
+    if (live.isActive === false) {
+      return {
+        discountAmount: 0,
+        eligibleSubtotal: 0,
+        isApplicable: false,
+        infoMessage: `Voucher "${appliedVoucher.code}" is currently inactive.`,
+      };
+    }
   }
 
   if (isVoucherExpired(appliedVoucher.expiresAt)) {

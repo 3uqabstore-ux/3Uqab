@@ -157,34 +157,22 @@ export default function SettingsModule() {
                 />
               </div>
               <div className="admin-form-group">
-                <label className="admin-label">Promo Code</label>
+                <label className="admin-label">
+                  WhatsApp Number *
+                </label>
                 <input
                   type="text"
                   className="admin-input"
-                  value={formState.promoCode}
+                  required
+                  value={formState.whatsappNumber}
                   onChange={(e) =>
-                    setFormState({ ...formState, promoCode: e.target.value })
+                    setFormState({
+                      ...formState,
+                      whatsappNumber: e.target.value,
+                    })
                   }
                 />
               </div>
-            </div>
-
-            <div className="admin-form-group">
-              <label className="admin-label">
-                WhatsApp Number *
-              </label>
-              <input
-                type="text"
-                className="admin-input"
-                required
-                value={formState.whatsappNumber}
-                onChange={(e) =>
-                  setFormState({
-                    ...formState,
-                    whatsappNumber: e.target.value,
-                  })
-                }
-              />
             </div>
 
             <div className="admin-grid-2">

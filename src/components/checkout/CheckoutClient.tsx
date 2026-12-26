@@ -77,6 +77,7 @@ export default function CheckoutClient() {
     appliedVoucher,
     cart,
     products,
+    vouchers,
     currency: settings.currency || "Rs",
   });
 
@@ -415,8 +416,7 @@ export default function CheckoutClient() {
                     handleApplyCoupon();
                   }
                 }}
-                placeholder={`Promo code (e.g. ${settings.promoCode || businessConfig.promo.defaultCode
-                  })`}
+                placeholder="Enter voucher code"
                 className="input-text"
                 style={{
                   flex: 1,

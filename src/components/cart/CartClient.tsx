@@ -41,6 +41,7 @@ export default function CartClient() {
     appliedVoucher,
     cart,
     products,
+    vouchers,
     currency: settings.currency || "Rs",
   });
 
@@ -252,7 +253,7 @@ export default function CartClient() {
                                     if (voucherNotice) setVoucherNotice(null);
                                   }}
                                   className="input-text"
-                                  placeholder={`e.g. ${settings.promoCode || businessConfig.promo.defaultCode}`}
+                                  placeholder="Enter voucher code"
                                 />
                                 <a
                                   href="#coupon"
